@@ -43,7 +43,7 @@ test('a backup file carries progress to a fresh device; photos stay on the phone
   const fresh = await browser.newContext({ ...devices['Pixel 7'] })
   const other = await fresh.newPage()
   await open(other)
-  await expect(other.locator('.home-where')).toHaveText('A journey through quiet places')
+  await expect(other.locator('.home-where')).toHaveText('Level 1')
   await gear(other).click()
   const otherPanel = settingsPanel(other)
   await otherPanel.getByText('Move your progress').click()

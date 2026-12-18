@@ -14,7 +14,7 @@ interface Props {
 const key = ([x, y]: [number, number]) => `${x},${y}`
 
 // A highlighter stroke from the first letter to the last, drawn under the letters.
-function Mark({ cells, class: cls }: { cells: [number, number][]; class: string }) {
+export function Mark({ cells, class: cls }: { cells: [number, number][]; class: string }) {
   const [a, b] = [cells[0], cells[cells.length - 1]]
   return <line class={cls} x1={a[0] + 0.5} y1={a[1] + 0.5} x2={b[0] + 0.5} y2={b[1] + 0.5} />
 }

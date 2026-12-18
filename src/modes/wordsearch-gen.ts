@@ -78,15 +78,15 @@ export function isVaried(words: SearchWord[]): boolean {
   )
 }
 
-function attempt(pool: string[], r: () => number): SearchWord[] {
-  const grid: (string | null)[][] = Array.from({ length: SIZE }, () => Array(SIZE).fill(null))
+function attempt(pool: string[], r: () => number, size = SIZE, count = WORDS_PER_SEARCH): SearchWord[] {
+  const grid: (string | null)[][] = Array.from({ length: size }, () => Array(size).fill(null))
   // Every spot where a word fits going one way.
   const spots = (word: string, [dx, dy]: Step) => {
     const found: [number, number][][] = []
-    for (let y = 0; y < SIZE; y++)
-      for (let x = 0; x < SIZE; x++) {
+    for (let y = 0; y < size; y++)
+      for (let x = 0; x < size; x++) {
         const cells: [number, number][] = [...word].map((_, i) => [x + dx * i, y + dy * i])
-        if (cells.every(([cx, cy], i) => cx >= 0 && cy >= 0 && cx < SIZE && cy < SIZE && (grid[cy][cx] === null || grid[cy][cx] === word[i]))) found.push(cells)
+        if (cells.every(([cx, cy], i) => cx >= 0 && cy >= 0 && cx < size && cy < size && (grid[cy][cx] === null || grid[cy][cx] === word[i]))) found.push(cells)
       }
     return found
   }
@@ -96,7 +96,7 @@ function attempt(pool: string[], r: () => number): SearchWord[] {
   const words: SearchWord[] = []
   // Longest first, while the grid is emptiest.
   for (const word of [...pool].sort((a, b) => b.length - a.length)) {
-    if (words.length === WORDS_PER_SEARCH) break
+    if (words.length === count) break
     // A planned direction if one fits, otherwise any direction at all.
     for (const step of [...plan, ...shuffle(ALL, r)]) {
       const options = spots(word, step)
@@ -128,9 +128,25 @@ export function makeSearch(seed: number, breakNumber: number): Search {
   return { theme: theme.name, rows, words: words.sort((a, b) => a.word.localeCompare(b.word)) }
 }
 
+// A full-size board for the Word Search game (its own card): the same kind of search, bigger.
+// `seed` is the board number; the theme comes with it, so a board is the same every time.
+export function makeBoard(seed: number, theme: { name: string; words: string[] }, size: number, count: number): Search {
+  const r = rng(seed * 7919 + 13)
+  let words: SearchWord[] = []
+  for (let tries = 0; tries < 60; tries++) {
+    const next = attempt(shuffle(theme.words, r).slice(0, count + 6), r, size, count)
+    if (next.length > words.length || (next.length === words.length && !isVaried(words))) words = next
+    if (words.length === count && isVaried(words)) break
+  }
+  const grid: string[][] = Array.from({ length: size }, () => Array(size).fill(''))
+  for (const { word, cells } of words) cells.forEach(([x, y], i) => (grid[y][x] = word[i]))
+  const rows = grid.map((row) => row.map((c) => c || FILLER[Math.floor(r() * FILLER.length)]).join(''))
+  return { theme: theme.name, rows, words: words.sort((a, b) => a.word.localeCompare(b.word)) }
+}
+
 // The cells along a straight line from `a` toward `b`, snapped to the nearest of the
 // eight directions, so a slightly wobbly swipe still selects a clean line.
-export function lineCells(a: [number, number], b: [number, number]): [number, number][] {
+export function lineCells(a: [number, number], b: [number, number], size = SIZE): [number, number][] {
   const dx = b[0] - a[0]
   const dy = b[1] - a[1]
   const length = Math.max(Math.abs(dx), Math.abs(dy))
@@ -142,8 +158,22 @@ export function lineCells(a: [number, number], b: [number, number]): [number, nu
   for (let i = 0; i <= length; i++) {
     const x = a[0] + sx * i
     const y = a[1] + sy * i
-    if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) break
+    if (x < 0 || y < 0 || x >= size || y >= size) break
     cells.push([x, y])
   }
   return cells
 }
+
+// A board as saved in public/search/boards.json (tools/make-boards.ts): each word is
+// [word, x, y, dx, dy], and gets its cells back here.
+export interface SavedBoard {
+  theme: string
+  rows: string[]
+  words: [string, number, number, number, number][]
+}
+
+export const toSearch = (b: SavedBoard): Search => ({
+  theme: b.theme,
+  rows: b.rows,
+  words: b.words.map(([word, x, y, dx, dy]) => ({ word, cells: [...word].map((_, i): [number, number] => [x + dx * i, y + dy * i]) })),
+})

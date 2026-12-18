@@ -86,7 +86,7 @@ test('a transfer code carries progress to a fresh phone', async ({ page }) => {
   expect(code).toMatch(/^GH1\.quiet-words\./)
 
   await seed(page, {})
-  await expect(page.locator('.home-where')).toHaveText('A journey through quiet places')
+  await expect(page.locator('.home-where')).toHaveText('Level 1')
   await gear(page).click()
   await panel.getByText('Move your progress').click()
   await panel.getByRole('button', { name: 'Enter a code' }).click()

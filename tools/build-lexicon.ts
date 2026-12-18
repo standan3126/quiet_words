@@ -1,6 +1,8 @@
 // Builds the two word lists every level is generated from:
 //   data/valid.txt   - every real word, rude ones included (bonus words come from here)
 //   data/answers.txt - common everyday words, most common first (crossword answers come from here)
+//   public/words.txt - the Word Search game's dictionary: the same words, 3 to 14 letters
+//                      (its boards are 14 across)
 // Run: npm run lexicon
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -45,4 +47,6 @@ for (const line of lines('raw/en_50k.txt')) {
 
 writeFileSync(join(DATA, 'valid.txt'), valid.join('\n') + '\n')
 writeFileSync(join(DATA, 'answers.txt'), answers.join('\n') + '\n')
-console.log(`valid words: ${valid.length}, answer words: ${answers.length}`)
+const searchWords = lines('raw/enable1.txt').filter((w) => /^[a-z]+$/.test(w) && w.length >= 3 && w.length <= 14)
+writeFileSync(join(DATA, '..', 'public', 'words.txt'), searchWords.join('\n') + '\n')
+console.log(`valid words: ${valid.length}, answer words: ${answers.length}, word search words: ${searchWords.length}`)

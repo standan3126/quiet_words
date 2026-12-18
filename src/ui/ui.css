@@ -448,17 +448,6 @@ a.add-photos {
   min-width: 0;
 }
 
-/* Where you are, under the name on the launch page. */
-.home-where {
-  margin: 0;
-  padding: 8px 18px;
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--text-soft);
-  font-style: italic;
-  text-shadow: 0 0 4px var(--halo), 0 0 10px var(--halo);
-}
-
 .home .hub-play:disabled {
   opacity: 0.5;
 }
@@ -466,4 +455,138 @@ a.add-photos {
 /* The Photo albums button in the shared Settings panel needs a little room before the next row. */
 .hub-settings .hub-small-button + .hub-row {
   margin-top: 10px;
+}
+
+/* Launch page cards: one per game (Journey, Word Search), like Sort It's. The chosen card has a
+   bolder edge and shows its one line; Play and Levels follow it. */
+.home-middle {
+  width: min(380px, 100%);
+  margin: auto 0;
+}
+
+.game-cards {
+  display: grid;
+  gap: 12px;
+}
+
+.game-card {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 18px;
+  border: 1.5px solid var(--panel-edge);
+  border-radius: 20px;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.game-card[aria-checked='true'] {
+  border: 2.5px solid var(--accent);
+  padding: 13px 17px;
+}
+
+.game-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.game-name {
+  font-size: 1.3rem;
+}
+
+.game-status {
+  color: var(--text-soft);
+  font-style: italic;
+}
+
+.game-about {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-soft);
+  line-height: 1.4;
+}
+
+.text-button.records-link {
+  margin-top: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  min-height: 44px;
+}
+
+/* Records and the Word Search board list */
+.record-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--panel-edge);
+}
+
+.record-row:first-of-type {
+  border-top: none;
+}
+
+.record-row strong {
+  font-weight: 600;
+  text-align: right;
+}
+
+.board-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.board-pick {
+  min-height: 76px;
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 0;
+  padding: 12px 14px;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.board-pick.current {
+  border: 2px solid var(--accent);
+}
+
+.board-pick strong {
+  font-size: 1.15rem;
+}
+
+.board-pick.finished strong {
+  color: var(--accent);
+}
+
+/* The high score at the top of each game's records. */
+.record-high {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin: 0 0 8px;
+}
+
+.record-high strong {
+  font-size: 2rem;
+  font-weight: normal;
+  color: var(--warm);
+}
+
+.record-high small {
+  grid-column: 1 / -1;
 }

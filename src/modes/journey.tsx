@@ -5,7 +5,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { emptyProgress, type LevelProgress } from '../game/level-state'
 import { loadLevel, type LoadedLevel } from '../game/levels'
 import { breakAfter } from '../meta/breaks'
-import { addStats, COINS_PER_LEVEL, type Progress, type Stats } from '../meta/progress'
+import { addStats, COINS_PER_LEVEL, withBests, type Progress, type Stats } from '../meta/progress'
 import type { Settings } from '../meta/settings'
 import { Board } from './board'
 import { WordBreak } from './word-break'
@@ -74,7 +74,7 @@ export function Journey({ progress, settings, onProgress, onHome, onPostcards }:
   const { level, pack, isLastInPack } = loaded
 
   const commit = (next: LevelProgress, coins: number, stats: Partial<Stats>) =>
-    onProgress((p) => ({ ...withCurrent(p, next), coins: p.coins + coins, stats: addStats(p.stats, stats) }))
+    onProgress((p) => ({ ...withCurrent(p, next), coins: p.coins + coins, stats: withBests(addStats(p.stats, stats), next.bonus, level.id) }))
 
   const nextLevel = (skipped: boolean) => {
     if (visit) {

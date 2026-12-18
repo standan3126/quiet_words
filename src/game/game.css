@@ -619,3 +619,76 @@ html.ios-solid-bar .play {
   text-decoration: line-through;
   color: var(--text-soft);
 }
+
+/* The Word Search game: a 14x14 board (--size), the word that was just swiped above it. */
+.search-game {
+  gap: 8px;
+}
+
+.search-grid.big {
+  grid-template-columns: repeat(var(--size), 1fr);
+  width: min(100%, 480px);
+  padding: 4px;
+  margin-bottom: 0;
+  flex: none;
+}
+
+.search-grid.big .search-cell {
+  font-size: clamp(0.85rem, 4.2vw, 1.25rem);
+}
+
+.search-grid.big .search-marks {
+  inset: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+}
+
+.search-flash {
+  height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.search-flash .preview span {
+  min-width: 24px;
+  font-size: 1.05rem;
+}
+
+.search-words.big {
+  gap: 4px 12px;
+  font-size: 0.95rem;
+  padding: 8px 12px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.bonus-chip {
+  border: none;
+  font: inherit;
+}
+
+.search-next {
+  margin-top: auto;
+}
+
+.new-best {
+  color: var(--warm);
+  font-size: 1.2rem;
+}
+
+/* The done card sits over a busy board, so it's solid rather than see-through. */
+.search-game .overlay .card {
+  background: var(--tile);
+}
+
+/* A bonus word: circled with a plain ring in the text colour (near-black by day, warm amber at
+   night, never blue), nothing filled in, so it reads differently from a listed word. */
+.search-marks .bonus-ring {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 0.07;
+  opacity: 0.85;
+  animation: mark-in calc(0.3s * var(--anim-scale)) ease-out;
+}

@@ -1,19 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { loadLevel } from './game/levels'
-import { bridge, frame, panel, settings as panelSettings } from './hub'
+import { loadIndex, loadLevel } from './game/levels'
+import { bridge, frame, panel, settings as panelSettings, store } from './hub'
 import { addToAlbum, createAlbum, deleteAlbum, loadAlbums, removeFromAlbum, renameAlbum, type Album } from './meta/albums'
 import { defaultProgress, fromSaved, loadProgress, saveProgress, type Progress } from './meta/progress'
 import type { Settings } from './meta/settings'
 import { Journey } from './modes/journey'
+import { SearchGame } from './modes/search-game'
 import { pickScene } from './theme/scenery'
 import { AlbumsScreen, type AlbumActions } from './ui/albums'
-import { Home } from './ui/home'
+import { Home, type Card } from './ui/home'
 import { Postcards } from './ui/postcards'
+import { Records } from './ui/records'
 import { SceneBackdrop } from './ui/scene-backdrop'
+import { SearchLevels } from './ui/search-levels'
 
 // home is the launch page (Hub top left); the others are play pages (Home top left). Settings is
 // GameHub's shared panel, opened by the gear on every page (hub.ts).
-export type Screen = 'home' | 'play' | 'levels' | 'albums'
+export type Screen = 'home' | 'play' | 'levels' | 'albums' | 'search' | 'search-levels' | 'records'
 
 const snapshot = (): Settings => ({ ...panelSettings() })
 
@@ -24,6 +27,12 @@ export function App() {
   const [screen, setScreen] = useState<Screen>('home')
   const [place, setPlace] = useState<{ journey: string; packId: number; name: string }>({ journey: 'Meadow', packId: 1, name: 'Clover Hill' })
   const [albums, setAlbums] = useState<Album[]>([])
+  // Which card is chosen on the launch page (not a setting, so not in the Settings panel).
+  const [card, setCardState] = useState<Card>(() => (store.get<string>('card', 'journey') === 'search' ? 'search' : 'journey'))
+  const setCard = (c: Card) => {
+    setCardState(c)
+    store.set('card', c)
+  }
 
   useEffect(() => {
     loadAlbums().then(setAlbums)
@@ -49,7 +58,7 @@ export function App() {
   useEffect(() => {
     frame.setPage(screen === 'home' ? 'launch' : 'play')
     // Levels and albums scroll under the frame; the page fades out before Home and the gear.
-    document.body.classList.toggle('hub-scrolls', screen === 'levels' || screen === 'albums')
+    document.body.classList.toggle('hub-scrolls', screen === 'levels' || screen === 'albums' || screen === 'search-levels' || screen === 'records')
   }, [screen])
 
   // Save after every change (every word found), but never overwrite saved progress
@@ -62,10 +71,21 @@ export function App() {
   }, [progress, ready])
 
   // Scenery and nature sounds follow the location the player is at, or is visiting again.
+  // A Word Search board borrows the painting of one of Quiet Words' places, picked at random
+  // for each board (user, 2026-11-28), the same one every time that board opens.
   const activeLevel = progress.revisit?.level ?? progress.level
+  const searching = screen === 'search' || (screen === 'home' && card === 'search')
+  const board = progress.search.board
   useEffect(() => {
-    if (ready) loadLevel(activeLevel).then((l) => l && setPlace({ journey: l.pack.journey, packId: l.pack.id, name: l.pack.name }))
-  }, [activeLevel, ready])
+    if (!ready) return
+    if (searching) {
+      loadIndex().then((index) => {
+        const mix = Math.imul(board ^ 0x5bd1e995, 0x45d9f3b)
+        const p = index.packs[((mix ^ (mix >>> 15)) >>> 0) % index.packs.length]
+        setPlace({ journey: p.journey, packId: p.id, name: p.name })
+      })
+    } else loadLevel(activeLevel).then((l) => l && setPlace({ journey: l.pack.journey, packId: l.pack.id, name: l.pack.name }))
+  }, [activeLevel, ready, searching, board])
 
   // The panel's Light (Day, Night, or Auto by the clock) decides; it tells us when Auto turns.
   const theme = panel.night ? 'night' : 'day'
@@ -120,11 +140,21 @@ export function App() {
 
   return (
     <>
-      {(screen === 'home' || screen === 'play') && (
+      {(screen === 'home' || screen === 'play' || screen === 'search') && (
         <SceneBackdrop scene={scene} journey={place.journey} packId={place.packId} place={place.name} theme={theme} motion={settings.sceneMotion} />
       )}
       {screen === 'home' && (
-        <Home ready={ready} level={progress.level} revisiting={progress.revisit ? place.name : null} onPlay={play} onLevels={() => setScreen('levels')} />
+        <Home
+          ready={ready}
+          card={card}
+          level={progress.level}
+          board={board}
+          revisiting={progress.revisit ? place.name : null}
+          onCard={setCard}
+          onPlay={() => setScreen(card === 'search' ? 'search' : 'play')}
+          onLevels={() => setScreen(card === 'search' ? 'search-levels' : 'levels')}
+          onRecords={() => setScreen('records')}
+        />
       )}
       {screen === 'play' && (
         <Journey
@@ -150,6 +180,19 @@ export function App() {
           }}
         />
       )}
+      {screen === 'search' && (
+        <SearchGame progress={progress} onProgress={setProgress} onHome={() => setScreen('home')} onLevels={() => setScreen('search-levels')} />
+      )}
+      {screen === 'search-levels' && (
+        <SearchLevels
+          progress={progress}
+          onPick={(n) => {
+            setProgress((p) => ({ ...p, search: { ...p.search, board: n } }))
+            setScreen('search')
+          }}
+        />
+      )}
+      {screen === 'records' && <Records progress={progress} />}
       {screen === 'albums' && <AlbumsScreen albums={albums} settings={settings} actions={albumActions} onChange={update} />}
     </>
   )

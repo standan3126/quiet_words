@@ -1,4 +1,4 @@
-import { readdirSync, statSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import preact from '@preact/preset-vite'
 import type { Plugin } from 'vite'
@@ -41,11 +41,28 @@ function offlineFiles(): Plugin {
   }
 }
 
+// The phone preview (GameHub contract rule 13): the hub's tools/phone.html, served by the dev
+// server at /tools/phone.html so a new card can be played on this computer before any phone.
+// Dev only; never in the build.
+function phonePreview(): Plugin {
+  const page = resolve('../hub/tools/phone.html')
+  return {
+    name: 'phone-preview',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/tools/phone.html', (_req, res) => {
+        res.setHeader('Content-Type', 'text/html')
+        res.end(readFileSync(page))
+      })
+    },
+  }
+}
+
 export default defineConfig({
   base,
   // Quiet Words lives inside GameHub, whose single offline helper and install cover the whole
   // site. public/sw.js only removes the old Quiet Words helper from phones that still have it.
-  plugins: [preact(), offlineFiles()],
+  plugins: [preact(), offlineFiles(), phonePreview()],
   resolve: { alias: { '@shared': shared } },
   server: { host: true, fs: { allow: ['.', shared] } },
   // e2e/ holds Playwright specs, which run separately via `npm run e2e`.

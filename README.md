@@ -38,6 +38,22 @@ and nature sounds Quiet Words always had). Saves live in its own IndexedDB datab
 Scenery is painted in code for every place (the AI nature photos were retired on 2026-10-28),
 or the player's own photo album by day.
 
+## Word Search
+
+The launch page has two cards: **Journey** (the wheel and crossword) and **Word Search**. Word
+Search is its own game of 300 boards, 14 letters across with 20 themed words each, and no little
+games in between. Anything can be swiped: a listed word is highlighted in colour, any other real
+word of 3 or more letters is a bonus word and gets a plain ring, and anything else just
+disappears. Bonus words are the score; there are no coins. **Records** (under the cards) shows
+high scores and totals for both games.
+
+```sh
+npm run boards   # public/search/boards.json: all 300 boards (same every time; never change one that's out)
+```
+
+Themes are in `src/modes/search-themes.ts`. The bonus-word dictionary is `public/words.txt`,
+made by `npm run lexicon` from the same word list as the wheel's bonus words.
+
 ## Words and levels
 
 All levels are generated ahead of time from free word lists (sources and licences are in
@@ -68,11 +84,11 @@ The audio test saves a WAV of every sound to `audio-previews/` for listening.
 | Folder | What's in it |
 | --- | --- |
 | `src/game/` | the wheel, grid, word checking, hints, level loading |
-| `src/modes/` | the crossword board, journey, quiz and word-search breaks |
+| `src/modes/` | the crossword board, journey, quiz and word-search breaks, the Word Search game |
 | `src/hub.ts` | where it plugs into GameHub: the toolbox's Sound, the shared Settings panel and the frame |
 | `src/audio/` | which nature sounds go with each place (played by the toolbox's Sound) |
 | `src/theme/` | colours, painted scenes, moving creatures, scenery choice |
 | `src/meta/` | saving: settings, progress, photo albums |
-| `src/ui/` | the launch page, Levels (postcards), albums and other screens |
+| `src/ui/` | the launch page (cards), Levels (postcards, boards), Records, albums |
 | `tools/` | the scripts that build the word lists, levels and definitions |
 | `e2e/` | browser tests |
